@@ -255,8 +255,10 @@ private:
 #define ENUMLITE_MAX_ENUM_ELEMENTS 255
 
 #define ENUMLITE_CHECK_ENUM_SIZE(...)                                                                                  \
-  static_assert(ENUMLITE_PP_PAIR_COUNT(__VA_ARGS__) <= ENUMLITE_MAX_ENUM_ELEMENTS,                                     \
-                "enumlite: too many enum elements (maximum is 255)")
+  static_assert(                                                                                                       \
+      ENUMLITE_PP_PAIR_COUNT(__VA_ARGS__) <= ENUMLITE_MAX_ENUM_ELEMENTS,                                               \
+      "enumlite: too many enum elements (maximum is 255)"                                                              \
+  )
 
 // ============================================================================
 // Apply macro to pairs
@@ -295,6 +297,7 @@ private:
 
 #define ENUMLITE_PP_FOR_EACH_PAIR_CTX2_INDIRECT() ENUMLITE_PP_FOR_EACH_PAIR_CTX2_I
 
+
 // ============================================================================
 // Enum helpers
 // ============================================================================
@@ -317,6 +320,7 @@ private:
     return Type::name;                                                                                                 \
   }
 
+
 // ============================================================================
 // DEFINE_ENUM
 // ============================================================================
@@ -330,13 +334,20 @@ private:
   enum class Type : Underlying { NONE = 0, ENUMLITE_PP_FOR_EACH_PAIR(ENUMLITE_DETAIL_ENUM_DECL, __VA_ARGS__) };        \
                                                                                                                        \
   inline auto Type##_names = std::array{                                                                               \
-      Backend::from_literal("NONE"), ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_NAME, Backend, __VA_ARGS__)};  \
+      Backend::from_literal("NONE"), ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_NAME, Backend, __VA_ARGS__)    \
+  };                                                                                                                   \
                                                                                                                        \
   inline ENUMLITE_CONSTEXPR auto Type##_members =                                                                      \
       std::array{Type::NONE, ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_VALUE, Type, __VA_ARGS__)};            \
                                                                                                                        \
   inline auto Type##_values = Backend::from_literal(                                                                   \
-      "NONE" ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_VALUE_STRING, Backend, __VA_ARGS__));                  \
+      "NONE" ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_VALUE_STRING, Backend, __VA_ARGS__)                    \
+  );                                                                                                                   \
+                                                                                                                       \
+  inline constexpr auto Type##_for_each = []<typename F>(F&& f) {                                                      \
+    for (auto value : Type##_members) f(value);                                                                        \
+  };                                                                                                                   \
+                                                                                                                       \
                                                                                                                        \
   inline ENUMLITE_CONSTEXPR Backend::string_type Type##_to_str(Type value)                                             \
   {                                                                                                                    \
@@ -424,13 +435,20 @@ private:
   };                                                                                                                   \
                                                                                                                        \
   inline auto Type##_names = std::array{                                                                               \
-      Backend::from_literal("NONE"), ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_NAME, Backend, __VA_ARGS__)};  \
+      Backend::from_literal("NONE"), ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_NAME, Backend, __VA_ARGS__)    \
+  };                                                                                                                   \
                                                                                                                        \
   inline ENUMLITE_CONSTEXPR auto Type##_members =                                                                      \
       std::array{Type::NONE, ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_VALUE, Type, __VA_ARGS__)};            \
                                                                                                                        \
   inline auto Type##_values = Backend::from_literal(                                                                   \
-      "NONE" ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_FLAG_VALUE_STRING, Backend, __VA_ARGS__) "|ALL");           \
+      "NONE" ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_FLAG_VALUE_STRING, Backend, __VA_ARGS__) "|ALL"             \
+  );                                                                                                                   \
+                                                                                                                       \
+  inline constexpr auto Type##_for_each = []<typename F>(F&& f) {                                                      \
+    for (auto value : Type##_members) f(value);                                                                        \
+  };                                                                                                                   \
+                                                                                                                       \
                                                                                                                        \
   inline ENUMLITE_CONSTEXPR bool Type##_has_flag(Type value, Type flag) noexcept                                       \
   {                                                                                                                    \
