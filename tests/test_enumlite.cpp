@@ -8,7 +8,8 @@
 
 // ============================================================================
 // Test enums
-// ============================================================================
+// ============================================================================$
+
 
 DEFINE_ENUM(Color, int, RED, 1, GREEN, 2, BLUE, 3)
 
@@ -26,78 +27,79 @@ DEFINE_FLAGS(Features, unsigned char, A, 0x01, B, 0x02, C, 0x04)
 // Helpers
 // ============================================================================
 
+
 static void test_enum_basic()
 {
-  static_assert(std::is_enum_v<Color>);
-  static_assert(std::is_same_v<std::underlying_type_t<Color>, int>);
+  static_assert(std::is_enum_v<Color::Value>);
+  static_assert(std::is_same_v<std::underlying_type_t<Color::Value>, int>);
 
-  ASSERT_EQ(Color::NONE, static_cast<Color>(0));
-  ASSERT_EQ(Color::RED, static_cast<Color>(1));
-  ASSERT_EQ(Color::GREEN, static_cast<Color>(2));
-  ASSERT_EQ(Color::BLUE, static_cast<Color>(3));
+  ASSERT_EQ(Color::NONE, static_cast<Color::Value>(0));
+  ASSERT_EQ(Color::RED, static_cast<Color::Value>(1));
+  ASSERT_EQ(Color::GREEN, static_cast<Color::Value>(2));
+  ASSERT_EQ(Color::BLUE, static_cast<Color::Value>(3));
 }
 
 static void test_enum_metadata()
 {
-  ASSERT_EQ(Color_names.size(), 4);
-  ASSERT_EQ(Color_names[0], "NONE");
-  ASSERT_EQ(Color_names[1], "RED");
-  ASSERT_EQ(Color_names[2], "GREEN");
-  ASSERT_EQ(Color_names[3], "BLUE");
+  ASSERT_EQ(Color::names.size(), 4);
+  ASSERT_EQ(Color::names[0], "NONE");
+  ASSERT_EQ(Color::names[1], "RED");
+  ASSERT_EQ(Color::names[2], "GREEN");
+  ASSERT_EQ(Color::names[3], "BLUE");
 
-  ASSERT_EQ(Color_members.size(), 4);
-  ASSERT_EQ(Color_members[0], Color::NONE);
-  ASSERT_EQ(Color_members[1], Color::RED);
-  ASSERT_EQ(Color_members[2], Color::GREEN);
-  ASSERT_EQ(Color_members[3], Color::BLUE);
+  ASSERT_EQ(Color::members.size(), 4);
+  ASSERT_EQ(Color::members[0], Color::NONE);
+  ASSERT_EQ(Color::members[1], Color::RED);
+  ASSERT_EQ(Color::members[2], Color::GREEN);
+  ASSERT_EQ(Color::members[3], Color::BLUE);
 
-  ASSERT_EQ(Color_values, "NONE, RED, GREEN, BLUE");
+  ASSERT_EQ(Color::values, "NONE, RED, GREEN, BLUE");
 }
 
 static void test_enum_to_string()
 {
-  ASSERT_EQ(Color_to_str(Color::NONE), "NONE");
-  ASSERT_EQ(Color_to_str(Color::RED), "RED");
-  ASSERT_EQ(Color_to_str(Color::GREEN), "GREEN");
-  ASSERT_EQ(Color_to_str(Color::BLUE), "BLUE");
+  ASSERT_EQ(Color::to_str(Color::NONE), "NONE");
+  ASSERT_EQ(Color::to_str(Color::RED), "RED");
+  ASSERT_EQ(Color::to_str(Color::GREEN), "GREEN");
+  ASSERT_EQ(Color::to_str(Color::BLUE), "BLUE");
 
   // Unknown enum value.
-  ASSERT_EQ(Color_to_str(std::bit_cast<Color>(42)).empty(), true);
+  ASSERT_EQ(Color::to_str(std::bit_cast<Color::Value>(42)).empty(), true);
 }
 
 static void test_enum_from_string()
 {
-  ASSERT_EQ(Color_from_str("NONE"), Color::NONE);
-  ASSERT_EQ(Color_from_str("RED"), Color::RED);
-  ASSERT_EQ(Color_from_str("GREEN"), Color::GREEN);
-  ASSERT_EQ(Color_from_str("BLUE"), Color::BLUE);
+  ASSERT_EQ(Color::from_str("NONE"), Color::NONE);
+  ASSERT_EQ(Color::from_str("RED"), Color::RED);
+  ASSERT_EQ(Color::from_str("GREEN"), Color::GREEN);
+  ASSERT_EQ(Color::from_str("BLUE"), Color::BLUE);
 
   // Case insensitive.
-  ASSERT_EQ(Color_from_str("red"), Color::RED);
-  ASSERT_EQ(Color_from_str("GrEeN"), Color::GREEN);
+  ASSERT_EQ(Color::from_str("red"), Color::RED);
+  ASSERT_EQ(Color::from_str("GrEeN"), Color::GREEN);
 
   // '-' and '_' are equivalent.
-  ASSERT_EQ(Color_from_str("red"), Color::RED);
-  ASSERT_EQ(Color_from_str("_RED"), Color::RED);
-  ASSERT_EQ(Color_from_str("RED_"), Color::RED);
-  ASSERT_EQ(Color_from_str(" _RED_ "), Color::RED);
+  ASSERT_EQ(Color::from_str("red"), Color::RED);
+  ASSERT_EQ(Color::from_str("_RED"), Color::RED);
+  ASSERT_EQ(Color::from_str("RED_"), Color::RED);
+  ASSERT_EQ(Color::from_str(" _RED_ "), Color::RED);
 
   // Spaces and tabs.
-  ASSERT_EQ(Color_from_str(" \t BLUE \t "), Color::BLUE);
+  ASSERT_EQ(Color::from_str(" \t BLUE \t "), Color::BLUE);
 
   // Unknown value.
-  ASSERT_EQ(Color_from_str("UNKNOWN"), Color::NONE);
+  ASSERT_EQ(Color::from_str("UNKNOWN"), Color::NONE);
 }
 
 static void test_enum_validation()
 {
-  ASSERT_EQ(Color_is_valid(Color::NONE), false);
-  ASSERT_EQ(Color_is_valid(Color::RED), true);
-  ASSERT_EQ(Color_is_valid(Color::GREEN), true);
-  ASSERT_EQ(Color_is_valid(Color::BLUE), true);
+  ASSERT_EQ(Color::is_valid(Color::NONE), false);
+  ASSERT_EQ(Color::is_valid(Color::RED), true);
+  ASSERT_EQ(Color::is_valid(Color::GREEN), true);
+  ASSERT_EQ(Color::is_valid(Color::BLUE), true);
 
-  ASSERT_EQ(Color_is_valid(std::bit_cast<Color>(42)), false);
-  ASSERT_EQ(Color_is_valid(std::bit_cast<Color>(255)), false);
+  ASSERT_EQ(Color::is_valid(std::bit_cast<Color::Value>(42)), false);
+  ASSERT_EQ(Color::is_valid(std::bit_cast<Color::Value>(255)), false);
 }
 
 // ============================================================================
@@ -106,11 +108,11 @@ static void test_enum_validation()
 
 static void test_flags_underlying()
 {
-  static_assert(std::is_enum_v<Permissions>);
-  static_assert(std::is_same_v<std::underlying_type_t<Permissions>, unsigned>);
+  static_assert(std::is_enum_v<Permissions::Value>);
+  static_assert(std::is_same_v<std::underlying_type_t<Permissions::Value>, unsigned>);
 
-  static_assert(std::is_enum_v<Features>);
-  static_assert(std::is_same_v<std::underlying_type_t<Features>, unsigned char>);
+  static_assert(std::is_enum_v<Features::Value>);
+  static_assert(std::is_same_v<std::underlying_type_t<Features::Value>, unsigned char>);
 }
 
 static void test_flags_members()
@@ -131,7 +133,7 @@ static void test_flags_members()
 
   ASSERT_EQ(static_cast<unsigned char>(Features::ALL), 0x07);
 
-  ASSERT_EQ(Features_values, "NONE|A|B|C|ALL");
+  ASSERT_EQ(Features::values, "NONE|A|B|C|ALL");
 }
 
 static void test_flags_operators()
@@ -159,7 +161,7 @@ static void test_flags_operators()
 
 static void test_flags_assignment_operators()
 {
-  Permissions value = Permissions::NONE;
+  auto value = Permissions::NONE;
 
   value |= Permissions::READ;
   ASSERT_EQ(value, Permissions::READ);
@@ -181,47 +183,47 @@ static void test_flags_has_flag()
 {
   const auto value = Permissions::READ | Permissions::WRITE;
 
-  ASSERT_EQ(Permissions_has_flag(value, Permissions::READ), true);
-  ASSERT_EQ(Permissions_has_flag(value, Permissions::WRITE), true);
-  ASSERT_EQ(Permissions_has_flag(value, Permissions::EXECUTE), false);
+  ASSERT_EQ(Permissions::has_flag(value, Permissions::READ), true);
+  ASSERT_EQ(Permissions::has_flag(value, Permissions::WRITE), true);
+  ASSERT_EQ(Permissions::has_flag(value, Permissions::EXECUTE), false);
 
-  ASSERT_EQ(Permissions_has_flag(Permissions::ALL, Permissions::READ), true);
-  ASSERT_EQ(Permissions_has_flag(Permissions::ALL, Permissions::WRITE), true);
-  ASSERT_EQ(Permissions_has_flag(Permissions::ALL, Permissions::EXECUTE), true);
-  ASSERT_EQ(Permissions_has_flag(Permissions::NONE, Permissions::NONE), true);
+  ASSERT_EQ(Permissions::has_flag(Permissions::ALL, Permissions::READ), true);
+  ASSERT_EQ(Permissions::has_flag(Permissions::ALL, Permissions::WRITE), true);
+  ASSERT_EQ(Permissions::has_flag(Permissions::ALL, Permissions::EXECUTE), true);
+  ASSERT_EQ(Permissions::has_flag(Permissions::NONE, Permissions::NONE), true);
 }
 
 static void test_flags_to_string()
 {
-  ASSERT_EQ(Permissions_to_str(Permissions::NONE), "NONE");
+  ASSERT_EQ(Permissions::to_str(Permissions::NONE), "NONE");
 
-  ASSERT_EQ(Permissions_to_str(Permissions::READ), "READ");
+  ASSERT_EQ(Permissions::to_str(Permissions::READ), "READ");
 
-  ASSERT_EQ(Permissions_to_str(Permissions::READ | Permissions::WRITE), "READ|WRITE");
+  ASSERT_EQ(Permissions::to_str(Permissions::READ | Permissions::WRITE), "READ|WRITE");
 
-  ASSERT_EQ(Permissions_to_str(Permissions::READ | Permissions::WRITE | Permissions::EXECUTE), "READ|WRITE|EXECUTE");
+  ASSERT_EQ(Permissions::to_str(Permissions::READ | Permissions::WRITE | Permissions::EXECUTE), "READ|WRITE|EXECUTE");
 
-  ASSERT_EQ(Permissions_to_str(Permissions::ALL), "READ|WRITE|EXECUTE");
+  ASSERT_EQ(Permissions::to_str(Permissions::ALL), "READ|WRITE|EXECUTE");
 }
 
 static void test_flags_to_vec_string()
 {
   {
-    const auto result = Permissions_to_vec_str(Permissions::NONE);
+    const auto result = Permissions::to_vec_str(Permissions::NONE);
 
     ASSERT_EQ(result.size(), 0);
     ASSERT_EQ(result.empty(), true);
   }
 
   {
-    const auto result = Permissions_to_vec_str(Permissions::READ);
+    const auto result = Permissions::to_vec_str(Permissions::READ);
 
     ASSERT_EQ(result.size(), 1);
     ASSERT_EQ(result[0], "READ");
   }
 
   {
-    const auto result = Permissions_to_vec_str(Permissions::READ | Permissions::WRITE);
+    const auto result = Permissions::to_vec_str(Permissions::READ | Permissions::WRITE);
 
     ASSERT_EQ(result.size(), 2);
     ASSERT_EQ(result[0], "READ");
@@ -229,7 +231,7 @@ static void test_flags_to_vec_string()
   }
 
   {
-    const auto result = Permissions_to_vec_str(Permissions::ALL);
+    const auto result = Permissions::to_vec_str(Permissions::ALL);
 
     ASSERT_EQ(result.size(), 3);
     ASSERT_EQ(result[0], "READ");
@@ -240,46 +242,46 @@ static void test_flags_to_vec_string()
 
 static void test_flags_from_string()
 {
-  ASSERT_EQ(Permissions_from_str("NONE"), Permissions::NONE);
+  ASSERT_EQ(Permissions::from_str("NONE"), Permissions::NONE);
 
-  ASSERT_EQ(Permissions_from_str("READ"), Permissions::READ);
+  ASSERT_EQ(Permissions::from_str("READ"), Permissions::READ);
 
-  ASSERT_EQ(Permissions_from_str("READ|WRITE"), (Permissions::READ | Permissions::WRITE));
+  ASSERT_EQ(Permissions::from_str("READ|WRITE"), (Permissions::READ | Permissions::WRITE));
 
-  ASSERT_EQ(Permissions_from_str("READ|WRITE|EXECUTE"), Permissions::ALL);
-  ASSERT_EQ(Permissions_from_str("ALL"), Permissions::ALL);
+  ASSERT_EQ(Permissions::from_str("READ|WRITE|EXECUTE"), Permissions::ALL);
+  ASSERT_EQ(Permissions::from_str("ALL"), Permissions::ALL);
 
   // Case insensitive.
-  ASSERT_EQ(Permissions_from_str("read|WRITE"), (Permissions::READ | Permissions::WRITE));
+  ASSERT_EQ(Permissions::from_str("read|WRITE"), (Permissions::READ | Permissions::WRITE));
 
   // Leading/trailing spaces.
-  ASSERT_EQ(Permissions_from_str(" READ | WRITE "), (Permissions::READ | Permissions::WRITE));
+  ASSERT_EQ(Permissions::from_str(" READ | WRITE "), (Permissions::READ | Permissions::WRITE));
 
   // Leading/trailing underscores.
-  ASSERT_EQ(Permissions_from_str("_READ_|_WRITE_"), (Permissions::READ | Permissions::WRITE));
+  ASSERT_EQ(Permissions::from_str("_READ_|_WRITE_"), (Permissions::READ | Permissions::WRITE));
 
   // '-' and '_' are equivalent.
-  ASSERT_EQ(Permissions_from_str("READ|WRITE"), (Permissions::READ | Permissions::WRITE));
+  ASSERT_EQ(Permissions::from_str("READ|WRITE"), (Permissions::READ | Permissions::WRITE));
 
   // Unknown token is ignored by the current API.
-  ASSERT_EQ(Permissions_from_str("UNKNOWN"), Permissions::NONE);
+  ASSERT_EQ(Permissions::from_str("UNKNOWN"), Permissions::NONE);
 
-  ASSERT_EQ(Permissions_from_str("READ|UNKNOWN"), Permissions::READ);
+  ASSERT_EQ(Permissions::from_str("READ|UNKNOWN"), Permissions::READ);
 }
 
 static void test_flags_validation()
 {
-  ASSERT_EQ(Permissions_is_valid(Permissions::NONE), true);
-  ASSERT_EQ(Permissions_is_valid(Permissions::READ), true);
-  ASSERT_EQ(Permissions_is_valid(Permissions::WRITE), true);
-  ASSERT_EQ(Permissions_is_valid(Permissions::EXECUTE), true);
-  ASSERT_EQ(Permissions_is_valid(Permissions::READ | Permissions::WRITE), true);
-  ASSERT_EQ(Permissions_is_valid(Permissions::ALL), true);
+  ASSERT_EQ(Permissions::is_valid(Permissions::NONE), true);
+  ASSERT_EQ(Permissions::is_valid(Permissions::READ), true);
+  ASSERT_EQ(Permissions::is_valid(Permissions::WRITE), true);
+  ASSERT_EQ(Permissions::is_valid(Permissions::EXECUTE), true);
+  ASSERT_EQ(Permissions::is_valid(Permissions::READ | Permissions::WRITE), true);
+  ASSERT_EQ(Permissions::is_valid(Permissions::ALL), true);
 
   // A value containing a bit outside ALL is invalid.
-  ASSERT_EQ(Permissions_is_valid(std::bit_cast<Permissions>(8U)), false);
+  ASSERT_EQ(Permissions::is_valid(std::bit_cast<Permissions::Value>(8U)), false);
 
-  ASSERT_EQ(Permissions_is_valid(std::bit_cast<Permissions>(0x80U)), false);
+  ASSERT_EQ(Permissions::is_valid(std::bit_cast<Permissions::Value>(0x80U)), false);
 }
 
 // ============================================================================
@@ -294,28 +296,28 @@ static void test_small_underlying_flags()
 
   ASSERT_EQ(static_cast<unsigned char>(value), 0x05);
 
-  ASSERT_EQ(Features_has_flag(value, Features::A), true);
-  ASSERT_EQ(Features_has_flag(value, Features::B), false);
-  ASSERT_EQ(Features_has_flag(value, Features::C), true);
+  ASSERT_EQ(Features::has_flag(value, Features::A), true);
+  ASSERT_EQ(Features::has_flag(value, Features::B), false);
+  ASSERT_EQ(Features::has_flag(value, Features::C), true);
 
-  ASSERT_EQ(Features_to_str(value), "A|C");
+  ASSERT_EQ(Features::to_str(value), "A|C");
 
-  ASSERT_EQ(Features_from_str("A|C"), value);
+  ASSERT_EQ(Features::from_str("A|C"), value);
 
-  ASSERT_EQ(Features_is_valid(value), true);
+  ASSERT_EQ(Features::is_valid(value), true);
 }
 
 static void test_enum_foreach_loop()
 {
-  std::vector<Features> vec;
-  vec.reserve(Features_members.size());
+  std::vector<Features::Value> vec;
+  vec.reserve(Features::members.size());
 
-  Features_for_each([&](auto elem) { vec.emplace_back(elem); });
+  Features::for_each([&](auto elem) { vec.emplace_back(elem); });
 
-  ASSERT_EQ(vec.size(), Features_members.size());
+  ASSERT_EQ(vec.size(), Features::members.size());
 
-  for (size_t i = 0; i < Features_members.size(); i++) {
-    auto canon   = Features_members[i];
+  for (size_t i = 0; i < Features::members.size(); i++) {
+    auto canon   = Features::members[i];
     auto current = vec[i];
     ASSERT_EQ(current, canon);
   }
@@ -324,15 +326,15 @@ static void test_enum_foreach_loop()
 
 static void test_flags_foreach_loop()
 {
-  std::vector<Permissions> vec;
-  vec.reserve(Permissions_members.size());
+  std::vector<Permissions::Value> vec;
+  vec.reserve(Permissions::members.size());
 
-  Permissions_for_each([&](auto elem) { vec.emplace_back(elem); });
+  Permissions::for_each([&](auto elem) { vec.emplace_back(elem); });
 
-  ASSERT_EQ(vec.size(), Permissions_members.size());
+  ASSERT_EQ(vec.size(), Permissions::members.size());
 
-  for (size_t i = 0; i < Permissions_members.size(); i++) {
-    auto canon   = Permissions_members[i];
+  for (size_t i = 0; i < Permissions::members.size(); i++) {
+    auto canon   = Permissions::members[i];
     auto current = vec[i];
     ASSERT_EQ(current, canon);
   }
