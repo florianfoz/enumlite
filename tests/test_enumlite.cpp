@@ -33,7 +33,7 @@ static void test_enum_basic()
   static_assert(std::is_enum_v<Color::Value>);
   static_assert(std::is_same_v<std::underlying_type_t<Color::Value>, int>);
 
-  ASSERT_EQ(Color::NONE, static_cast<Color::Value>(0));
+  ASSERT_EQ(Color::NONE, static_cast<ColorValue>(0));
   ASSERT_EQ(Color::RED, static_cast<Color::Value>(1));
   ASSERT_EQ(Color::GREEN, static_cast<Color::Value>(2));
   ASSERT_EQ(Color::BLUE, static_cast<Color::Value>(3));

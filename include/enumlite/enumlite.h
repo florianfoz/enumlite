@@ -332,9 +332,12 @@ private:
                                                                                                                        \
   ENUMLITE_CHECK_ENUM_SIZE(__VA_ARGS__);                                                                               \
                                                                                                                        \
+  enum class Type##Value : Underlying{NONE = 0, ENUMLITE_PP_FOR_EACH_PAIR(ENUMLITE_DETAIL_ENUM_DECL, __VA_ARGS__)};    \
+                                                                                                                       \
   struct Type final {                                                                                                  \
     Type() = delete;                                                                                                   \
-    enum class Value : Underlying { NONE = 0, ENUMLITE_PP_FOR_EACH_PAIR(ENUMLITE_DETAIL_ENUM_DECL, __VA_ARGS__) };     \
+                                                                                                                       \
+    using Value = Type##Value;                                                                                         \
                                                                                                                        \
     static constexpr Value NONE = Value::NONE;                                                                         \
     ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_VALUE_CONSTEXPR, Value, __VA_ARGS__)                            \
@@ -437,14 +440,15 @@ private:
                                                                                                                        \
   ENUMLITE_CHECK_ENUM_SIZE(__VA_ARGS__);                                                                               \
                                                                                                                        \
+  enum class Type##Value : Underlying{                                                                                 \
+      NONE = 0, ENUMLITE_PP_FOR_EACH_PAIR(ENUMLITE_DETAIL_FLAG_DECL, __VA_ARGS__) ALL = static_cast<Underlying>(0)     \
+                    ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_FLAG_OR_VALUE, Underlying, __VA_ARGS__)              \
+  };                                                                                                                   \
+                                                                                                                       \
   struct Type final {                                                                                                  \
     Type() = delete;                                                                                                   \
                                                                                                                        \
-    enum class Value : Underlying {                                                                                    \
-      NONE                                                                  = 0,                                       \
-      ENUMLITE_PP_FOR_EACH_PAIR(ENUMLITE_DETAIL_FLAG_DECL, __VA_ARGS__) ALL = static_cast<Underlying>(0)               \
-          ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_FLAG_OR_VALUE, Underlying, __VA_ARGS__)                        \
-    };                                                                                                                 \
+    using Value = Type##Value;                                                                                         \
                                                                                                                        \
     static constexpr Value NONE = Value::NONE;                                                                         \
     ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_VALUE_CONSTEXPR, Value, __VA_ARGS__)                            \
