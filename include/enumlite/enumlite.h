@@ -309,7 +309,7 @@ private:
 #define ENUMLITE_DETAIL_ENUM_VALUE(Type, name, value) Value::name,
 
 #define ENUMLITE_DETAIL_ENUM_VALUE_STRING(Backend, name, value) ", " #name
-#define ENUMLITE_DETAIL_ENUM_VALUE_CONSTEXPR(Type, name, value) static constexpr Value name = Value::name;
+#define ENUMLITE_DETAIL_ENUM_VALUE_CONSTEXPR(Type, name, value) constexpr Value name = Value::name;
 
 #define ENUMLITE_DETAIL_ENUM_TO_STRING(Backend, Type, name, value_)                                                    \
   if (value == Value::name) {                                                                                          \
@@ -334,66 +334,66 @@ private:
                                                                                                                        \
   enum class Type##Value : Underlying{NONE = 0, ENUMLITE_PP_FOR_EACH_PAIR(ENUMLITE_DETAIL_ENUM_DECL, __VA_ARGS__)};    \
                                                                                                                        \
-  struct Type final {                                                                                                  \
-    Type() = delete;                                                                                                   \
+  namespace Type                                                                                                       \
+  {                                                                                                                    \
                                                                                                                        \
-    using Value = Type##Value;                                                                                         \
+  using Value = Type##Value;                                                                                           \
                                                                                                                        \
-    static constexpr Value NONE = Value::NONE;                                                                         \
-    ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_VALUE_CONSTEXPR, Value, __VA_ARGS__)                            \
+  constexpr Value NONE = Value::NONE;                                                                                  \
+  ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_VALUE_CONSTEXPR, Value, __VA_ARGS__)                              \
                                                                                                                        \
-    inline static std::array<Backend::string_type, ENUMLITE_PP_PAIR_COUNT(__VA_ARGS__) + 1> names = std::array{        \
-        Backend::from_literal("NONE"), ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_NAME, Backend, __VA_ARGS__)  \
-    };                                                                                                                 \
+  inline std::array<Backend::string_type, ENUMLITE_PP_PAIR_COUNT(__VA_ARGS__) + 1> names = std::array{                 \
+      Backend::from_literal("NONE"), ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_NAME, Backend, __VA_ARGS__)    \
+  };                                                                                                                   \
                                                                                                                        \
-    inline static ENUMLITE_CONSTEXPR std::array<Value, ENUMLITE_PP_PAIR_COUNT(__VA_ARGS__) + 1> members =              \
-        std::array{Value::NONE, ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_VALUE, Value, __VA_ARGS__)};        \
+  inline ENUMLITE_CONSTEXPR std::array<Value, ENUMLITE_PP_PAIR_COUNT(__VA_ARGS__) + 1> members =                       \
+      std::array{Value::NONE, ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_VALUE, Value, __VA_ARGS__)};          \
                                                                                                                        \
-    inline static Backend::string_type values = Backend::from_literal(                                                 \
-        "NONE" ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_VALUE_STRING, Backend, __VA_ARGS__)                  \
-    );                                                                                                                 \
+  inline Backend::string_type values = Backend::from_literal(                                                          \
+      "NONE" ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_VALUE_STRING, Backend, __VA_ARGS__)                    \
+  );                                                                                                                   \
                                                                                                                        \
-    template <typename F>                                                                                              \
-    static void for_each(F&& f)                                                                                        \
-    {                                                                                                                  \
-      for (auto value : members) f(value);                                                                             \
-    };                                                                                                                 \
+  template <typename F>                                                                                                \
+  inline void for_each(F&& f)                                                                                          \
+  {                                                                                                                    \
+    for (auto value : members) f(value);                                                                               \
+  };                                                                                                                   \
                                                                                                                        \
-    static ENUMLITE_CONSTEXPR Backend::string_type to_str(Value value)                                                 \
-    {                                                                                                                  \
-      if (value == Type::NONE) {                                                                                       \
-        return Backend::from_literal("NONE");                                                                          \
-      }                                                                                                                \
-                                                                                                                       \
-      ENUMLITE_PP_FOR_EACH_PAIR_CTX2(ENUMLITE_DETAIL_ENUM_TO_STRING, Backend, Value, __VA_ARGS__)                      \
-                                                                                                                       \
-      return {};                                                                                                       \
+  inline ENUMLITE_CONSTEXPR Backend::string_type to_str(Value value)                                                   \
+  {                                                                                                                    \
+    if (value == Type::NONE) {                                                                                         \
+      return Backend::from_literal("NONE");                                                                            \
     }                                                                                                                  \
                                                                                                                        \
-    static ENUMLITE_CONSTEXPR Value from_str(const Backend::string_type& str)                                          \
-    {                                                                                                                  \
-      if (enumlite::enum_string_equal_literal<Backend>(str, "NONE")) {                                                 \
-        return Value::NONE;                                                                                            \
-      }                                                                                                                \
+    ENUMLITE_PP_FOR_EACH_PAIR_CTX2(ENUMLITE_DETAIL_ENUM_TO_STRING, Backend, Value, __VA_ARGS__)                        \
                                                                                                                        \
-      ENUMLITE_PP_FOR_EACH_PAIR_CTX2(ENUMLITE_DETAIL_ENUM_FROM_STRING, Backend, Value, __VA_ARGS__)                    \
+    return {};                                                                                                         \
+  }                                                                                                                    \
                                                                                                                        \
+  inline ENUMLITE_CONSTEXPR Value from_str(const Backend::string_type& str)                                            \
+  {                                                                                                                    \
+    if (enumlite::enum_string_equal_literal<Backend>(str, "NONE")) {                                                   \
       return Value::NONE;                                                                                              \
     }                                                                                                                  \
                                                                                                                        \
-    static ENUMLITE_CONSTEXPR bool is_valid(Value value) noexcept                                                      \
-    {                                                                                                                  \
-      if (value == Value::NONE) return false;                                                                          \
+    ENUMLITE_PP_FOR_EACH_PAIR_CTX2(ENUMLITE_DETAIL_ENUM_FROM_STRING, Backend, Value, __VA_ARGS__)                      \
                                                                                                                        \
-      for (const auto v : members) {                                                                                   \
-        if (v == value) {                                                                                              \
-          return true;                                                                                                 \
-        }                                                                                                              \
+    return Value::NONE;                                                                                                \
+  }                                                                                                                    \
+                                                                                                                       \
+  inline ENUMLITE_CONSTEXPR bool is_valid(Value value) noexcept                                                        \
+  {                                                                                                                    \
+    if (value == Value::NONE) return false;                                                                            \
+                                                                                                                       \
+    for (const auto v : members) {                                                                                     \
+      if (v == value) {                                                                                                \
+        return true;                                                                                                   \
       }                                                                                                                \
-                                                                                                                       \
-      return false;                                                                                                    \
     }                                                                                                                  \
-  };
+                                                                                                                       \
+    return false;                                                                                                      \
+  }                                                                                                                    \
+  }
 
 // ============================================================================
 // Flag helpers
@@ -445,100 +445,99 @@ private:
                     ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_FLAG_OR_VALUE, Underlying, __VA_ARGS__)              \
   };                                                                                                                   \
                                                                                                                        \
-  struct Type final {                                                                                                  \
-    Type() = delete;                                                                                                   \
+  namespace Type                                                                                                       \
+  {                                                                                                                    \
+  using Value = Type##Value;                                                                                           \
                                                                                                                        \
-    using Value = Type##Value;                                                                                         \
+  constexpr Value NONE = Value::NONE;                                                                                  \
+  ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_VALUE_CONSTEXPR, Value, __VA_ARGS__)                              \
+  constexpr Value ALL = Value::ALL;                                                                                    \
                                                                                                                        \
-    static constexpr Value NONE = Value::NONE;                                                                         \
-    ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_VALUE_CONSTEXPR, Value, __VA_ARGS__)                            \
-    static constexpr Value ALL = Value::ALL;                                                                           \
+  inline std::array<Backend::string_type, ENUMLITE_PP_PAIR_COUNT(__VA_ARGS__) + 1> names = std::array{                 \
+      Backend::from_literal("NONE"), ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_NAME, Backend, __VA_ARGS__)    \
+  };                                                                                                                   \
                                                                                                                        \
-    inline static std::array<Backend::string_type, ENUMLITE_PP_PAIR_COUNT(__VA_ARGS__) + 1> names = std::array{        \
-        Backend::from_literal("NONE"), ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_NAME, Backend, __VA_ARGS__)  \
-    };                                                                                                                 \
+  inline ENUMLITE_CONSTEXPR std::array<Value, ENUMLITE_PP_PAIR_COUNT(__VA_ARGS__) + 1> members =                       \
+      std::array{Value::NONE, ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_VALUE, Value, __VA_ARGS__)};          \
                                                                                                                        \
-    inline static ENUMLITE_CONSTEXPR std::array<Value, ENUMLITE_PP_PAIR_COUNT(__VA_ARGS__) + 1> members =              \
-        std::array{Value::NONE, ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_ENUM_VALUE, Value, __VA_ARGS__)};        \
+  inline Backend::string_type values = Backend::from_literal(                                                          \
+      "NONE" ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_FLAG_VALUE_STRING, Backend, __VA_ARGS__) "|ALL"             \
+  );                                                                                                                   \
                                                                                                                        \
-    inline static Backend::string_type values = Backend::from_literal(                                                 \
-        "NONE" ENUMLITE_PP_FOR_EACH_PAIR_CTX(ENUMLITE_DETAIL_FLAG_VALUE_STRING, Backend, __VA_ARGS__) "|ALL"           \
-    );                                                                                                                 \
+  template <typename F>                                                                                                \
+  inline void for_each(F&& f)                                                                                          \
+  {                                                                                                                    \
+    for (auto value : members) f(value);                                                                               \
+  };                                                                                                                   \
                                                                                                                        \
-    template <typename F>                                                                                              \
-    static void for_each(F&& f)                                                                                        \
-    {                                                                                                                  \
-      for (auto value : members) f(value);                                                                             \
-    };                                                                                                                 \
+  inline ENUMLITE_CONSTEXPR bool has_flag(Value value, Value flag) noexcept                                            \
+  {                                                                                                                    \
+    using U = std::underlying_type_t<Value>;                                                                           \
                                                                                                                        \
-    static ENUMLITE_CONSTEXPR bool has_flag(Value value, Value flag) noexcept                                          \
-    {                                                                                                                  \
-      using U = std::underlying_type_t<Value>;                                                                         \
+    return (static_cast<U>(value) & static_cast<U>(flag)) == static_cast<U>(flag);                                     \
+  }                                                                                                                    \
                                                                                                                        \
-      return (static_cast<U>(value) & static_cast<U>(flag)) == static_cast<U>(flag);                                   \
+  inline ENUMLITE_CONSTEXPR Backend::string_type to_str(Value value)                                                   \
+  {                                                                                                                    \
+    if (value == Value::NONE) {                                                                                        \
+      return Backend::from_literal("NONE");                                                                            \
     }                                                                                                                  \
                                                                                                                        \
-    static ENUMLITE_CONSTEXPR Backend::string_type to_str(Value value)                                                 \
-    {                                                                                                                  \
-      if (value == Value::NONE) {                                                                                      \
-        return Backend::from_literal("NONE");                                                                          \
+    Backend::string_type result;                                                                                       \
+                                                                                                                       \
+    ENUMLITE_PP_FOR_EACH_PAIR_CTX2(ENUMLITE_DETAIL_FLAG_TO_STRING, Backend, Value, __VA_ARGS__)                        \
+                                                                                                                       \
+    return result;                                                                                                     \
+  }                                                                                                                    \
+                                                                                                                       \
+  inline ENUMLITE_CONSTEXPR enumlite::static_string_list<Backend, ENUMLITE_PP_PAIR_COUNT(__VA_ARGS__)>                 \
+                            to_vec_str(Value value)                                                                    \
+  {                                                                                                                    \
+    enumlite::static_string_list<Backend, ENUMLITE_PP_PAIR_COUNT(__VA_ARGS__)> result;                                 \
+                                                                                                                       \
+    ENUMLITE_PP_FOR_EACH_PAIR_CTX2(ENUMLITE_DETAIL_FLAG_TO_VEC_STR, Backend, Value, __VA_ARGS__)                       \
+                                                                                                                       \
+    return result;                                                                                                     \
+  }                                                                                                                    \
+                                                                                                                       \
+  inline ENUMLITE_CONSTEXPR Value from_str(const Backend::string_type& str)                                            \
+  {                                                                                                                    \
+    if (enumlite::enum_string_equal_literal<Backend>(str, "NONE")) {                                                   \
+      return Value::NONE;                                                                                              \
+    }                                                                                                                  \
+    if (enumlite::enum_string_equal_literal<Backend>(str, "ALL")) {                                                    \
+      return Value::ALL;                                                                                               \
+    }                                                                                                                  \
+                                                                                                                       \
+    Value result = Value::NONE;                                                                                        \
+                                                                                                                       \
+    typename Backend::size_type token_start = 0;                                                                       \
+    const auto                  length      = Backend::size(str);                                                      \
+                                                                                                                       \
+    for (typename Backend::size_type i = 0; i <= length; ++i) {                                                        \
+      if (i != length && Backend::at(str, i) != '|') {                                                                 \
+        continue;                                                                                                      \
       }                                                                                                                \
                                                                                                                        \
-      Backend::string_type result;                                                                                     \
+      auto token = Backend::substr(str, token_start, i - token_start);                                                 \
                                                                                                                        \
-      ENUMLITE_PP_FOR_EACH_PAIR_CTX2(ENUMLITE_DETAIL_FLAG_TO_STRING, Backend, Value, __VA_ARGS__)                      \
+      ENUMLITE_PP_FOR_EACH_PAIR_CTX2(ENUMLITE_DETAIL_FLAG_FROM_STRING, Backend, Value, __VA_ARGS__)                    \
                                                                                                                        \
-      return result;                                                                                                   \
+      token_start = i + 1;                                                                                             \
     }                                                                                                                  \
                                                                                                                        \
-    static ENUMLITE_CONSTEXPR enumlite::static_string_list<Backend, ENUMLITE_PP_PAIR_COUNT(__VA_ARGS__)>               \
-                              to_vec_str(Value value)                                                                  \
-    {                                                                                                                  \
-      enumlite::static_string_list<Backend, ENUMLITE_PP_PAIR_COUNT(__VA_ARGS__)> result;                               \
+    return result;                                                                                                     \
+  }                                                                                                                    \
                                                                                                                        \
-      ENUMLITE_PP_FOR_EACH_PAIR_CTX2(ENUMLITE_DETAIL_FLAG_TO_VEC_STR, Backend, Value, __VA_ARGS__)                     \
+  inline ENUMLITE_CONSTEXPR bool is_valid(Value value) noexcept                                                        \
+  {                                                                                                                    \
+    using U = std::underlying_type_t<Value>;                                                                           \
                                                                                                                        \
-      return result;                                                                                                   \
-    }                                                                                                                  \
+    const U raw = static_cast<U>(value);                                                                               \
+    const U all = static_cast<U>(Value::ALL);                                                                          \
                                                                                                                        \
-    static ENUMLITE_CONSTEXPR Value from_str(const Backend::string_type& str)                                          \
-    {                                                                                                                  \
-      if (enumlite::enum_string_equal_literal<Backend>(str, "NONE")) {                                                 \
-        return Value::NONE;                                                                                            \
-      }                                                                                                                \
-      if (enumlite::enum_string_equal_literal<Backend>(str, "ALL")) {                                                  \
-        return Value::ALL;                                                                                             \
-      }                                                                                                                \
-                                                                                                                       \
-      Value result = Value::NONE;                                                                                      \
-                                                                                                                       \
-      typename Backend::size_type token_start = 0;                                                                     \
-      const auto                  length      = Backend::size(str);                                                    \
-                                                                                                                       \
-      for (typename Backend::size_type i = 0; i <= length; ++i) {                                                      \
-        if (i != length && Backend::at(str, i) != '|') {                                                               \
-          continue;                                                                                                    \
-        }                                                                                                              \
-                                                                                                                       \
-        auto token = Backend::substr(str, token_start, i - token_start);                                               \
-                                                                                                                       \
-        ENUMLITE_PP_FOR_EACH_PAIR_CTX2(ENUMLITE_DETAIL_FLAG_FROM_STRING, Backend, Value, __VA_ARGS__)                  \
-                                                                                                                       \
-        token_start = i + 1;                                                                                           \
-      }                                                                                                                \
-                                                                                                                       \
-      return result;                                                                                                   \
-    }                                                                                                                  \
-                                                                                                                       \
-    static ENUMLITE_CONSTEXPR bool is_valid(Value value) noexcept                                                      \
-    {                                                                                                                  \
-      using U = std::underlying_type_t<Value>;                                                                         \
-                                                                                                                       \
-      const U raw = static_cast<U>(value);                                                                             \
-      const U all = static_cast<U>(Value::ALL);                                                                        \
-                                                                                                                       \
-      return (raw | all) == all;                                                                                       \
-    }                                                                                                                  \
+    return (raw | all) == all;                                                                                         \
+  }                                                                                                                    \
   };                                                                                                                   \
                                                                                                                        \
   inline ENUMLITE_CONSTEXPR Type::Value operator|(Type::Value lhs, Type::Value rhs) noexcept                           \
