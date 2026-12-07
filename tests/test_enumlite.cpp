@@ -100,6 +100,14 @@ static void test_enum_validation()
 
   ASSERT_EQ(Color::is_valid(std::bit_cast<Color::Value>(42)), false);
   ASSERT_EQ(Color::is_valid(std::bit_cast<Color::Value>(255)), false);
+
+  ColorValue v = Color::NONE;
+  switch (v) {
+  case Color::NONE:
+  case Color::RED:
+  case Color::GREEN:
+  case Color::BLUE:  break;
+  }
 }
 
 // ============================================================================
