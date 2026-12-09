@@ -500,7 +500,7 @@ private:
     return result;                                                                                                     \
   }                                                                                                                    \
                                                                                                                        \
-  inline ENUMLITE_CONSTEXPR Value from_str(const Backend::string_type& str)                                            \
+  inline ENUMLITE_CONSTEXPR Value from_str(const Backend::string_type& str, char separator = '|')                      \
   {                                                                                                                    \
     if (enumlite::enum_string_equal_literal<Backend>(str, "NONE")) {                                                   \
       return Value::NONE;                                                                                              \
@@ -515,7 +515,7 @@ private:
     const auto                  length      = Backend::size(str);                                                      \
                                                                                                                        \
     for (typename Backend::size_type i = 0; i <= length; ++i) {                                                        \
-      if (i != length && Backend::at(str, i) != '|') {                                                                 \
+      if (i != length && Backend::at(str, i) != separator) {                                                           \
         continue;                                                                                                      \
       }                                                                                                                \
                                                                                                                        \
