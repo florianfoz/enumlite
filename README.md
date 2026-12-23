@@ -1111,10 +1111,8 @@ AI assistance does not replace the project's verification process: changes are e
 
 Copyright © 2026 Florian Foz - enumlite
 
-This project is licensed under the Apache License, Version 2.0.
-You may obtain a copy of the License at:
+This project is licensed under the CCARRL-1.0.
 
-https://www.apache.org/licenses/LICENSE-2.0
 
 Unless required by applicable law or agreed to in writing, software
 distributed under the License is distributed on an "AS IS" BASIS,
