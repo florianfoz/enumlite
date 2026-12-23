@@ -2,7 +2,9 @@
 **AI-RREL — Version 5.0**
 
 **Effective date:** 23-12-2026
+
 **Rights holder:** Florian Foz  
+
 **Contact:** florianfoz.git.licensing@gmail.com
 
 ## PREAMBLE
