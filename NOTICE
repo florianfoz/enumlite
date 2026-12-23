@@ -2,10 +2,9 @@
 
 Copyright © 2026 Florian Foz - enumlite
 
-enumlite is distributed under the CCARRL 1.0 license.
-You may use, modify and redistribute it under the terms of
-the CCARRL 1.0 licence provided with this project.
-Certain AI-related uses are reserved under Part II of CCARRL 1.0.
+This project is licensed under CCARRL 1.0, which governs 
+redistribution, source-code disclosure and reserved AI-related uses. 
+Mandatory legal rights, statutory exceptions, user rights and third-party licences remain unaffected
 
 enumlite is a header-only C++20 library and does not bundle or require
 any third-party dependencies by default.
@@ -13,3 +12,9 @@ any third-party dependencies by default.
 The optional Qt backend depends on Qt and is subject to the terms and
 conditions of the Qt license applicable to the user's Qt installation.
 Qt is not included in this repository.
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
