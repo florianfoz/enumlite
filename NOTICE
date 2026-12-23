@@ -2,7 +2,10 @@
 
 Copyright © 2026 Florian Foz - enumlite
 
-Tolza is distributed under the Apache License, Version 2.0.
+enumlite is distributed under the CCARRL 1.0 license.
+You may use, modify and redistribute it under the terms of
+the CCARRL 1.0 licence provided with this project.
+Certain AI-related uses are reserved under Part II of CCARRL 1.0.
 
 enumlite is a header-only C++20 library and does not bundle or require
 any third-party dependencies by default.
