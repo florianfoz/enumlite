@@ -43,7 +43,7 @@ DEFINE_ENUM(
 This generates:
 
 ```cpp
-enum class Color : int
+enum class ColorValue : int
 {
     NONE = 0,
     RED = 1,
@@ -55,13 +55,13 @@ enum class Color : int
 as well as helper functions and metadata:
 
 ```cpp
-Color_names
-Color_values
-Color_members
+Color::names
+Color::values
+Color::members
 
-Color_to_str(...)
-Color_from_str(...)
-Color_is_valid(...)
+Color::to_str(...)
+Color::from_str(...)
+Color::is_valid(...)
 ```
 
 ### Flags
@@ -99,7 +99,7 @@ auto permissions =
     Permissions::READ |
     Permissions::WRITE;
 
-if (Permissions_has_flag(
+if (Permissions::has_flag(
         permissions,
         Permissions::READ))
 {
@@ -148,7 +148,7 @@ DEFINE_ENUM(
 ## Enum to string
 
 ```cpp
-auto text = Color_to_str(Color::RED);
+auto text = Color::to_str(Color::RED);
 ```
 
 With the standard backend, the return type is:
@@ -160,7 +160,7 @@ std::string
 For example:
 
 ```cpp
-std::cout << Color_to_str(Color::RED);
+std::cout << Color::to_str(Color::RED);
 ```
 
 outputs:
@@ -174,7 +174,7 @@ RED
 ## String to enum
 
 ```cpp
-auto color = Color_from_str("GREEN");
+auto color = Color::from_str("GREEN");
 ```
 
 The result is:
@@ -192,7 +192,7 @@ Color::NONE
 Example:
 
 ```cpp
-auto color = Color_from_str("unknown");
+auto color = Color::from_str("unknown");
 
 if (color == Color::NONE)
 {
@@ -306,9 +306,9 @@ DEFINE_ENUM(
 the following are available:
 
 ```
-Color_names
-Color_members
-Color_values
+Color::names
+Color::members
+Color::values
 ```
 
 
@@ -318,7 +318,7 @@ Color_values
 Contains the names of all enum values, including `NONE`:
 
 ```cpp
-for (const auto& name : Color_names)
+for (const auto& name : Color::names)
 {
     std::cout << name << '\n';
 }
@@ -340,7 +340,7 @@ BLUE
 Contains the corresponding enum values:
 
 ```cpp
-for (auto value : Color_members)
+for (auto value : Color::members)
 {
     std::cout << Color_to_str(value) << '\n';
 }
@@ -353,7 +353,7 @@ for (auto value : Color_members)
 Contains the comma-separated list of values:
 
 ```cpp
-std::cout << Color_values;
+std::cout << Color::values;
 ```
 
 Output:
@@ -369,7 +369,7 @@ NONE, RED, GREEN, BLUE
 Use the generated validation function:
 
 ```cpp
-if (Color_is_valid(color))
+if (Color::is_valid(color))
 {
     // Valid Color value
 }
@@ -378,10 +378,10 @@ if (Color_is_valid(color))
 Example:
 
 ```cpp
-Color color =
-    static_cast<Color>(123);
+ColorValue color =
+    static_cast<ColorValue>(123);
 
-if (!Color_is_valid(color))
+if (!Color::is_valid(color))
 {
     // Invalid value
 }
@@ -408,7 +408,7 @@ DEFINE_FLAGS(
 This generates:
 
 ```cpp
-enum class Permissions : unsigned
+enum class PermissionsValue : unsigned
 {
     NONE = 0,
     READ  = 1,
@@ -437,7 +437,7 @@ The result contains both flags.
 Use:
 
 ```cpp
-Permissions_has_flag(
+Permissions::has_flag(
     permissions,
     Permissions::READ
 );
@@ -446,7 +446,7 @@ Permissions_has_flag(
 Example:
 
 ```cpp
-if (Permissions_has_flag(
+if (Permissions::has_flag(
         permissions,
         Permissions::WRITE))
 {
@@ -478,7 +478,7 @@ permissions ^= Permissions::EXEC;
 
 ```cpp
 auto text =
-    Permissions_to_str(permissions);
+    Permissions::to_str(permissions);
 ```
 
 For:
@@ -502,21 +502,21 @@ Flags can be reconstructed from their string representation:
 
 ```cpp
 auto permissions =
-    Permissions_from_str("READ|WRITE");
+    Permissions::from_str("READ|WRITE");
 ```
 
 The same normalization rules are applied:
 
 ```cpp
 auto permissions =
-    Permissions_from_str("read|write");
+    Permissions::from_str("read|write");
 ```
 
 and:
 
 ```cpp
 auto permissions =
-    Permissions_from_str("READ|write");
+    Permissions::from_str("READ|write");
 ```
 
 are equivalent.
@@ -529,7 +529,7 @@ Use:
 
 ```cpp
 auto names =
-    Permissions_to_vec_str(permissions);
+    Permissions::to_vec_str(permissions);
 ```
 
 Then:
@@ -906,12 +906,12 @@ int main()
 {
     // Enum -> string
     std::cout
-        << LogLevel_to_str(LogLevel::ERROR)
+        << LogLevel::to_str(LogLevel::ERROR)
         << '\n';
 
     // String -> enum
     const auto level =
-        LogLevel_from_str("warn");
+        LogLevel::from_str("warn");
 
     if (level == LogLevel::WARN)
     {
@@ -925,11 +925,11 @@ int main()
 
     // Flags -> string
     std::cout
-        << Permissions_to_str(permissions)
+        << Permissions::to_str(permissions)
         << '\n';
 
     // Check a flag
-    if (Permissions_has_flag(
+    if (Permissions::has_flag(
             permissions,
             Permissions::WRITE))
     {
@@ -938,10 +938,10 @@ int main()
 
     // String -> flags
     const auto parsed =
-        Permissions_from_str("read|exec");
+        Permissions::from_str("read|exec");
 
     std::cout
-        << Permissions_to_str(parsed)
+        << Permissions::to_str(parsed)
         << '\n';
 }
 ```
@@ -974,14 +974,14 @@ DEFINE_ENUM(
 Generates:
 
 ```cpp
-Type
-Type_names
-Type_members
-Type_values
+TypeValue
+Type::names
+Type::members
+Type::values
 
-Type_to_str()
-Type_from_str()
-Type_is_valid()
+Type::to_str()
+Type::from_str()
+Type::is_valid()
 ```
 
 
@@ -1014,13 +1014,13 @@ DEFINE_FLAGS(
 Generates:
 
 ```cpp
-Type
-Type_names
-Type_to_str()
-Type_to_vec_str()
-Type_from_str()
-Type_is_valid()
-Type_has_flag()
+TypeValue
+Type::names
+Type::to_str()
+Type::to_vec_str()
+Type::from_str()
+Type::is_valid()
+Type::has_flag()
 ```
 
 and:
@@ -1112,7 +1112,6 @@ AI assistance does not replace the project's verification process: changes are e
 Copyright © 2026 Florian Foz - enumlite
 
 This project is licensed under the CCARRL-1.0.
-
 
 Unless required by applicable law or agreed to in writing, software
 distributed under the License is distributed on an "AS IS" BASIS,
